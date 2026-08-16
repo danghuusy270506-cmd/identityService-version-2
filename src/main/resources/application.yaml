@@ -21,3 +21,5 @@ spring:
     password: 123456
 
 
+jwt:
+  signerKey: "e073917d4e9bae220998e8812c1c670c78d7c67b2ecc7c615916d1999ff7ed91"
