@@ -37,6 +37,13 @@
 		<maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
 	</properties>
 	<dependencies>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+		</dependency>
+<!--		dùng để bảo vệ api của springboot bàng oauth2/jwwt chặn tất cả các yêu cầu request ko đc xác thưc-->
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>

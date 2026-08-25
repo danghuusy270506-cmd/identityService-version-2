@@ -10,11 +10,15 @@ package com.example.identity.service.reponsitory;
 
 import com.example.identity.service.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, String> {
     boolean existsByUsername(String username);//khi mà viết cái này thì cái jpa sẽ tự động kiểm tra cái username đã tồn tại hay chưa
     Optional<User> findByUsername(String username);
+
+
+//    @Query("FROM USER")
 
 }

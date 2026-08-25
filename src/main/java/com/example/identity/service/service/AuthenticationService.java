@@ -41,23 +41,53 @@ public class AuthenticationService {
     protected String SIGNER_KEY;
 
 
-    public IntrospectResponse introspect(IntrospectRequest request) throws JOSEException, ParseException {
-        var token= request.getToken();
+//    public IntrospectResponse introspect(IntrospectRequest request) throws JOSEException, ParseException {
+//        var token= request.getToken();
+//
+//        JWSVerifier verifier = new MACVerifier(SIGNER_KEY);
+//        SignedJWT signedJWT= SignedJWT.parse(token);
+//
+//
+//        Date expitytime= signedJWT.getJWTClaimsSet().getExpirationTime();
+//
+//        var verified= signedJWT.verify(verifier);//trả về true nếu verify thành công
+//
+//        return IntrospectResponse.builder()
+//                .valid(verified && expitytime.after(new Date()))
+//                .build();
+////
+//    }
+
+
+    public IntrospectResponse introspect(IntrospectRequest request) {
+        try {
+            var token = request.getToken();
+
+        // 1. Kiểm tra chuỗi rỗng
+        if (token == null || token.isBlank()) {
+            return IntrospectResponse.builder().valid(false).build();
+        }
+
+        // 2. Parse token (sẽ ném ParseException nếu Header/Payload sai định dạng)
+        SignedJWT signedJWT = SignedJWT.parse(token);
 
         JWSVerifier verifier = new MACVerifier(SIGNER_KEY);
-        SignedJWT signedJWT= SignedJWT.parse(token);
+        var verified = signedJWT.verify(verifier);
 
+        Date expiryTime = signedJWT.getJWTClaimsSet().getExpirationTime();
 
-        Date expitytime= signedJWT.getJWTClaimsSet().getExpirationTime();
+        // 3. Kiểm tra chữ ký + token có chứa ngày hết hạn + chưa hết hạn
+        boolean isValid = verified
+                && expiryTime != null
+                && expiryTime.after(new Date());
 
-        var verified= signedJWT.verify(verifier);//trả về true nếu verify thành công
+        return IntrospectResponse.builder().valid(isValid).build();
 
-        return IntrospectResponse.builder()
-                .valid(verified && expitytime.after(new Date()))
-                .build();
-//
+    } catch (ParseException | JOSEException e) {
+        // Bắt tất cả các lỗi do Token bị biến dạng, sai định dạng JWT hoặc sai Key
+        return IntrospectResponse.builder().valid(false).build();
     }
-
+}
 
 
     public AuthenticationResponse authenticate(AuthenticationRequest request){
@@ -65,6 +95,8 @@ public class AuthenticationService {
                 .orElseThrow(()-> new AppException(ErrorCode.USER_NOTEXSTED));
 
         PasswordEncoder passwordEncoder= new BCryptPasswordEncoder(10);
+
+
         boolean authenticated= passwordEncoder.matches(request.getPassword(), user.getPassword());
         if(!authenticated)
             throw new AppException(ErrorCode.UNAUTHENTICATED);

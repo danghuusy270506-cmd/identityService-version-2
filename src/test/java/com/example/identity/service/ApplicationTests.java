@@ -18,6 +18,8 @@ class ApplicationTests {
 	@Test
 	void hash() throws NoSuchAlgorithmException {
 		String password = "123455";
+		String password2 = "123455";
+
 
 
 		MessageDigest md = MessageDigest.getInstance("MD5");
@@ -43,8 +45,10 @@ class ApplicationTests {
 		String y= passwordEncoder.encode(password);
 		log.info("BCrypt round-2: {}", y);
 
-		boolean z=passwordEncoder.matches(password,x);
+		boolean z=passwordEncoder.matches(password,password2);
 		log.info("BCrypt round-3: {}", z);
+
+
 
 
 	}
